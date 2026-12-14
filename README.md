@@ -1,45 +1,58 @@
-# Homelab | Self-Hosted Personal Server
+# Homelab | Self-Hosted Personal Infrastructure
 
-**Author:** Fritznel Serdon  
 **Project Status:** Active Development  
-**Last Updated:** December 7, 2026
+**Last Updated:** December 14, 2026
 
-## 1. Project Overview
+## 1\. Project Overview
 
-My homelab is a personal infrastructure project focused on transforming a repurposed HP Stream laptop into a functional self-hosted server.
+My homelab is a personal infrastructure project focused on transforming repurposed HP and Acer laptops into a functional dual-node self-hosted infrastructure.
 
 I started this project to develop practical experience in Linux administration, networking, containerization, storage management, cybersecurity, and self-hosted applications without purchasing dedicated server hardware.
 
-The project uses Debian as its operating system and CasaOS as its application management interface. The server is designed to provide centralized file storage, file synchronization, remote access, multimedia streaming, photo management, and system monitoring.
+Both servers use Debian. The HP handles storage and existing applications through CasaOS, while the Acer hosts infrastructure management and monitoring services. The infrastructure is designed to provide centralized file storage, file synchronization, remote access, multimedia streaming, photo management, and system monitoring.
 
 This repository documents my development process, including hardware limitations, configurations, accomplishments, failures, troubleshooting, and future improvements.
 
-## 2. Project Objectives
+## 2\. Project Objectives
 
-- Repurpose existing computer hardware.
-- Build an always-on personal server.
-- Develop Linux system administration skills.
-- Deploy and manage Docker containers.
-- Establish private remote access.
-- Centralize personal file storage.
-- Synchronize files across multiple devices.
-- Host personal multimedia applications.
-- Reduce dependence on third-party cloud services.
-- Develop backup and recovery procedures.
-- Learn through experimentation and troubleshooting.
+* Repurpose existing computer hardware.
+* Build an always-on personal server.
+* Develop Linux system administration skills.
+* Deploy and manage Docker containers.
+* Establish private remote access.
+* Centralize personal file storage.
+* Synchronize files across multiple devices.
+* Host personal multimedia applications.
+* Reduce dependence on third-party cloud services.
+* Develop backup and recovery procedures.
+* Learn through experimentation and troubleshooting.
 
-## 3. Hardware Specifications
+## 3\. Hardware Specifications
 
-| Component | Specification |
-|---|---|
-| Computer | HP Stream 14-ds0xxx |
-| Processor | AMD A4-9120e |
-| Memory | 4 GB RAM |
-| Internal Storage | Approximately 62.5 GB |
-| External Storage | Samsung T7 1 TB SSD |
-| System Type | Repurposed laptop |
-| Operating System | Debian Linux |
-| Intended Operation | 24/7 personal server |
+### Node 1: HP Storage Server
+
+|Component|Specification|
+|-|-|
+|Computer|HP Stream 14-ds0xxx|
+|Processor|AMD A4-9120e|
+|Memory|4 GB RAM|
+|Internal Storage|Approximately 62.5 GB|
+|External Storage|Samsung T7 1 TB SSD|
+|System Type|Repurposed laptop|
+|Operating System|Debian Linux|
+|Intended Operation|24/7 personal server|
+
+### Node 2: Acer Compute and Management Server
+
+|Component|Specification|
+|-|-|
+|Computer|Acer Aspire 5 A515-54 series|
+|Processor|Intel Core i5-10210U, 4 cores / 8 threads|
+|Memory|8 GB RAM|
+|Internal Storage|256 GB NVMe SSD|
+|Display|Damaged; repurposed for headless operation|
+|Operating System|Debian 13.8|
+|Intended Operation|Infrastructure management and monitoring|
 
 ### Hardware Selection
 
@@ -49,46 +62,64 @@ The limited processing power, memory, and internal storage presented challenges.
 
 The Samsung T7 external SSD was introduced to expand the available storage capacity.
 
-## 4. Technology Stack
+## 4\. Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Debian | Base operating system |
-| CasaOS | Server and application management |
-| Docker | Containerized applications |
-| SSH | Remote terminal administration |
-| UFW | Firewall management |
-| Tailscale | Private remote networking |
-| Syncthing | File synchronization |
-| Immich | Photo and video management |
-| Jellyfin | Multimedia streaming |
-| Navidrome | Music streaming |
-| Glances | System resource monitoring |
-| Homepage | Centralized service dashboard |
+|Technology|Purpose|
+|-|-|
+|Debian|Base operating system|
+|CasaOS|Server and application management|
+|Docker|Containerized applications|
+|SSH|Remote terminal administration|
+|UFW|Firewall management|
+|Tailscale|Private remote networking|
+|Syncthing|File synchronization|
+|Immich|Photo and video management|
+|Jellyfin|Multimedia streaming|
+|Navidrome|Music streaming|
+|Glances|System resource monitoring|
+|Homepage|Centralized service dashboard|
 
-## 5. System Architecture
+| Dockge | Docker Compose stack management |
+| Cockpit | Linux administration |
+| Beszel | Centralized hardware and container monitoring |
+| Uptime Kuma | Service availability monitoring and status pages |
+| Healthchecks.io | External heartbeat monitoring |
+| Discord | Centralized notifications |
+| SQLite | Uptime Kuma persistent database |
+| cron | Scheduled heartbeat checks |
+| smartmontools / nvme-cli | Storage health diagnostics |
+| lm-sensors | Temperature monitoring |
 
-The following diagram represents the intended logical architecture of the homelab.
+## 5\. System Architecture
+
+The following diagram represents the current logical architecture without private network or access details.
 
 ```mermaid
 flowchart TD
-    A[Local Devices] --> B[Home Network]
-    C[Remote Devices] --> D[Tailscale]
-    B --> E[HP Stream Server]
-    D --> E
-    E --> F[Debian Linux]
-    F --> G[CasaOS]
-    G --> H[Docker]
-    H --> I[Syncthing]
-    H --> J[Immich]
-    H --> K[Jellyfin]
-    H --> L[Navidrome]
-    H --> M[Glances]
-    H --> N[Homepage]
-    H -. Storage mappings .-> O[Samsung T7 1TB SSD]
+    Clients\[Authorized client devices] --> VPN\[Private network]
+    VPN --> HP\[HP storage node]
+    VPN --> Acer\[Acer management node]
+    HP --> Apps\[CasaOS / Immich / Syncthing / Glances]
+    HP --> SSD\[External SSD]
+    Acer --> Admin\[Dockge / Cockpit]
+    Acer --> Beszel\[Beszel Hub]
+    Acer --> Kuma\[Uptime Kuma]
+    HP --> Beszel
+    Acer --> Beszel
+    Kuma --> Apps
+    Kuma --> Admin
+    Kuma --> Status\[Private status page]
+    HP --> HC\[Healthchecks.io]
+    Acer --> HC
+    Beszel --> Alerts\[Discord notifications]
+    Kuma --> Alerts
+    HC --> Alerts
+    HC --> Email\[Email integration]
 ```
 
-## 6. Development History
+The diagram describes logical relationships, not firewall rules or connection settings. Jellyfin, Navidrome and Homepage are historical or planned services rather than verified active workloads.
+
+## 6\. Development History
 
 ### Phase 1: Repurposing the Laptop
 
@@ -108,11 +139,11 @@ After installing Debian, I worked on configuring the system for continuous opera
 
 This included:
 
-- Configuring SSH.
-- Configuring the UFW firewall.
-- Establishing stable local network addressing.
-- Disabling sleep behavior when the laptop lid closes.
-- Preparing the system for remote administration.
+* Configuring SSH.
+* Configuring the UFW firewall.
+* Establishing stable local network addressing.
+* Disabling sleep behavior when the laptop lid closes.
+* Preparing the system for remote administration.
 
 These configurations allowed the laptop to transition from a conventional personal computer toward a dedicated server.
 
@@ -138,7 +169,7 @@ I worked with Tailscale to establish private access to the server from devices o
 
 The objective was to access my infrastructure without unnecessarily exposing application ports to the public internet.
 
-A previously recorded Tailscale version was 1.98.4.
+Tailscale was subsequently updated and private connectivity verified.
 
 ### Phase 7: File Synchronization
 
@@ -158,7 +189,47 @@ I introduced Glances and Homepage to improve system visibility and centralize ac
 
 These tools are intended to make the server easier to monitor and administer.
 
-## 7. Self-Hosted Applications
+### Phase 10: HP Maintenance and Synchronization Upgrades — December 11, 2026
+
+I updated Debian packages, Docker and Tailscale on the original server and verified that the external SSD remained mounted and existing containers were running. I upgraded Syncthing to version 2.2.0 across the server and client computers. Before upgrading, I preserved configuration data and a rollback image for the server container. Existing synchronization folders and peer connections were retained. A dedicated end-to-end file transfer test was deferred.
+
+I also resolved a DNS configuration conflict affecting Tailscale by retaining the host's existing DNS management. Private connectivity was verified after the change.
+
+### Phase 11: Building a Second Server — December 14, 2026
+
+I repurposed an Acer Aspire 5 with a damaged display. I installed Debian using a minimal installation environment and remote administration. The installer presented several problems: wireless authentication failures, interrupted remote sessions, unavailable utilities, DNS failures and incomplete user creation.
+
+I restored wireless connectivity manually, corrected DNS resolution, completed package installation and created the missing administrative account. I configured persistent networking and lid-close behavior before attempting to boot the installed system.
+
+The initial boot returned to firmware setup. I recovered using the installation media, mounted the installed filesystem and EFI partition, and entered the installed system through a chroot environment. EFI variables were initially unavailable because the required virtual filesystems were not mounted. After correcting the mounts, I inspected the UEFI boot entries and prioritized the Debian bootloader without disabling Secure Boot or reinstalling the operating system.
+
+The Acer subsequently booted successfully and accepted remote connections. Firmware changed the boot order again, so I corrected it once more. A further controlled reboot remains deferred; persistent boot reliability is not yet proven.
+
+### Phase 12: Hardware Diagnostics
+
+|Test|HP|Acer|
+|-|-|-|
+|Storage SMART assessment|Internal and external drives passed|NVMe passed|
+|Media errors|External SSD reported none|None reported|
+|Short self-test|Internal test initiated; result unconfirmed|Completed without error|
+|Kernel storage errors|None found in inspected boot logs|None found in inspected boot logs|
+|Battery assessment|Runtime not tested|Approximately 83% of design charge capacity|
+
+The Acer NVMe reported 8% estimated endurance consumed. The HP external SSD reported no media errors, although its unsafe shutdown counter warrants monitoring. These are point-in-time diagnostics, not guarantees against future failure.
+
+### Phase 13: Infrastructure Management
+
+I installed Docker Engine and Compose on the Acer, verified container execution, and established persistent directories for application data. Dockge was deployed for Compose management and Cockpit for Linux administration. Administrative interfaces were kept private. Automatic reboot behavior was disabled while boot reliability remained under investigation.
+
+### Phase 14: Centralized Monitoring
+
+I deployed Beszel Hub on the Acer and agents on both servers. The dashboard successfully displayed both systems, including CPU, memory, storage and temperature information. I resolved an initial agent connectivity problem and verified Discord test delivery.
+
+I then deployed Uptime Kuma using SQLite and persistent container storage. Twelve service monitors were configured across both nodes, with two logical groups and a private status page. The HP application checks returned HTTP 200. An Acer SSH monitor initially failed because of container-to-host connectivity; changing Kuma to host networking resolved the observed failure. Cockpit monitoring initially rejected its self-signed certificate, so I configured a certificate exception for that individual monitor. All twelve monitors subsequently reported operational.
+
+Finally, I configured four external Healthchecks.io heartbeats for both servers, Beszel Hub and Uptime Kuma. Scheduled checks run every minute with a two-minute grace period. Application heartbeats depend on successful HTTP responses rather than merely the presence of a scheduled job. All four checks were reported online. Discord test notifications worked for Beszel and Kuma; actual outage and recovery delivery and email delivery remain to be verified.
+
+## 7\. Self-Hosted Applications
 
 ### CasaOS
 
@@ -172,7 +243,7 @@ Its responsibilities include application deployment, container management, stora
 
 Syncthing provides decentralized file synchronization between devices without requiring a traditional cloud storage provider.
 
-**Status:** Main synchronization folders reported operational.
+**Status:** Upgraded to version 2.2.0; main folders reported up to date. Dedicated transfer testing pending.
 
 ### Immich
 
@@ -180,12 +251,12 @@ Immich is intended to provide a self-hosted alternative to cloud-based photo and
 
 **Objectives:**
 
-- Centralized photo storage.
-- Mobile photo uploads.
-- Personal photo library management.
-- External SSD integration.
+* Centralized photo storage.
+* Mobile photo uploads.
+* Personal photo library management.
+* External SSD integration.
 
-**Status:** Deployment recorded. Complete storage and mobile upload validation pending.
+**Status:** Running; HTTP availability verified. Complete storage and mobile upload validation pending.
 
 ### Jellyfin
 
@@ -193,12 +264,12 @@ Jellyfin provides a self-hosted multimedia streaming platform.
 
 **Objectives:**
 
-- Host personal video files.
-- Organize multimedia libraries.
-- Stream content across devices.
-- Evaluate playback performance on limited hardware.
+* Host personal video files.
+* Organize multimedia libraries.
+* Stream content across devices.
+* Evaluate playback performance on limited hardware.
 
-**Status:** Deployment recorded. Media libraries and playback require validation.
+**Status:** Historical deployment recorded; not present in the latest running-container inventory.
 
 ### Navidrome
 
@@ -206,31 +277,47 @@ Navidrome provides a self-hosted music streaming platform.
 
 **Objectives:**
 
-- Centralize personal music files.
-- Organize music libraries.
-- Stream music across compatible devices.
+* Centralize personal music files.
+* Organize music libraries.
+* Stream music across compatible devices.
 
-**Status:** Deployment recorded. Music directory and playback require validation.
+**Status:** Historical deployment recorded; not present in the latest running-container inventory.
 
 ### Tailscale
 
 Tailscale is used as part of the private remote networking infrastructure.
 
-**Status:** Configuration recorded. Remote connectivity and deployment method require verification.
+**Status:** Host installation and private connectivity verified on both servers.
 
 ### Glances
 
 Glances provides visibility into system resources, including processor usage, memory consumption, storage utilization, and running processes.
 
-**Status:** Deployment recorded.
+**Status:** Running; HTTP availability verified.
 
 ### Homepage
 
 Homepage is intended to provide a centralized dashboard for accessing the different services hosted on the server.
 
-**Status:** Deployment recorded. Service links require verification.
+**Status:** Historical deployment recorded; centralized dashboard rebuild planned.
 
-## 8. Failures and Technical Challenges
+### Dockge and Cockpit
+
+**Status:** Operational on the Acer. Private management interfaces and persistent application configuration established.
+
+### Beszel
+
+**Status:** Both nodes reporting hardware metrics. Discord test notification delivered.
+
+### Uptime Kuma
+
+**Status:** Twelve service monitors operational at the latest check. Two groups and a private status page created. Discord test notification delivered.
+
+### Healthchecks.io
+
+**Status:** Four external heartbeat checks online. Email and Discord integrations assigned; actual outage and recovery testing pending.
+
+## 8\. Failures and Technical Challenges
 
 One of the most important aspects of this project is documenting the challenges encountered throughout development.
 
@@ -302,17 +389,17 @@ If the drive is not mounted correctly, applications may lose access to their dat
 
 **Troubleshooting Areas**
 
-- Filesystem identification.
-- Device UUID identification.
-- Mount point configuration.
-- Persistent mounting through `/etc/fstab`.
-- Storage permissions.
+* Filesystem identification.
+* Device UUID identification.
+* Mount point configuration.
+* Persistent mounting through `/etc/fstab`.
+* Storage permissions.
 
 **Lesson Learned**
 
 Connecting a storage device is not the same as correctly integrating it into server infrastructure.
 
-**Status:** Persistent mounting requires verification.
+**Status:** Mount verified during maintenance; controlled reboot verification pending.
 
 ### 8.5 Docker Volume Mapping
 
@@ -324,17 +411,17 @@ Incorrect mappings can prevent applications from discovering media files or caus
 
 **Troubleshooting Areas**
 
-- Host directory paths.
-- Container directory paths.
-- Read and write permissions.
-- External SSD accessibility.
-- Persistent application data.
+* Host directory paths.
+* Container directory paths.
+* Read and write permissions.
+* External SSD accessibility.
+* Persistent application data.
 
 **Lesson Learned**
 
 Understanding the relationship between host storage and container storage is essential when deploying self-hosted applications.
 
-**Status:** Configuration audit pending.
+**Status:** Syncthing mappings inspected and preserved during upgrade; broader audit pending.
 
 ### 8.6 CasaOS Network Accessibility
 
@@ -344,17 +431,17 @@ Accessing the CasaOS dashboard depends on network connectivity, hostname resolut
 
 **Troubleshooting Areas**
 
-- Local IP address identification.
-- Hostname resolution.
-- Firewall configuration.
-- CasaOS service status.
-- Local network connectivity.
+* Local IP address identification.
+* Hostname resolution.
+* Firewall configuration.
+* CasaOS service status.
+* Local network connectivity.
 
 **Lesson Learned**
 
 Application accessibility depends on multiple layers of infrastructure, not only whether the application is installed.
 
-**Status:** Current connectivity requires verification.
+**Status:** HTTP connectivity verified.
 
 ### 8.7 Tailscale Configuration
 
@@ -364,17 +451,17 @@ Remote networking requires an understanding of how Tailscale interacts with the 
 
 **Troubleshooting Areas**
 
-- Host versus container deployment.
-- Device authentication.
-- Private network connectivity.
-- Application accessibility.
-- Remote access permissions.
+* Host versus container deployment.
+* Device authentication.
+* Private network connectivity.
+* Application accessibility.
+* Remote access permissions.
 
 **Lesson Learned**
 
 Secure remote access should be planned as part of the infrastructure rather than added without considering network architecture.
 
-**Status:** End-to-end remote connectivity requires verification.
+**Status:** Private connectivity verified; broader access-policy review pending.
 
 ### 8.8 Immich Storage Integration
 
@@ -384,11 +471,11 @@ A photo management platform requires reliable storage configuration to prevent u
 
 **Troubleshooting Areas**
 
-- External storage integration.
-- Upload directories.
-- Container permissions.
-- Mobile application connectivity.
-- Photo retrieval.
+* External storage integration.
+* Upload directories.
+* Container permissions.
+* Mobile application connectivity.
+* Photo retrieval.
 
 **Lesson Learned**
 
@@ -406,11 +493,11 @@ The limited processing power of the server may also affect multimedia transcodin
 
 **Troubleshooting Areas**
 
-- Media directory mappings.
-- File permissions.
-- Library scanning.
-- Direct playback.
-- Processor utilization.
+* Media directory mappings.
+* File permissions.
+* Library scanning.
+* Direct playback.
+* Processor utilization.
 
 **Lesson Learned**
 
@@ -426,10 +513,10 @@ Navidrome requires access to the correct music directory before it can discover 
 
 **Troubleshooting Areas**
 
-- Music folder location.
-- Docker volume mappings.
-- Directory permissions.
-- Library scanning.
+* Music folder location.
+* Docker volume mappings.
+* Directory permissions.
+* Library scanning.
 
 **Lesson Learned**
 
@@ -461,10 +548,10 @@ Applications that depend on external storage must also start after their require
 
 **Troubleshooting Areas**
 
-- Docker restart policies.
-- Storage mount availability.
-- Application dependencies.
-- Service startup behavior.
+* Docker restart policies.
+* Storage mount availability.
+* Application dependencies.
+* Service startup behavior.
 
 **Lesson Learned**
 
@@ -472,131 +559,68 @@ A reliable server must recover from interruptions without requiring extensive ma
 
 **Status:** Controlled reboot testing pending.
 
-## 9. Failure Tracking
+### 8.13–8.21 Additional Failures and Resolutions
 
-| ID | Technical Challenge | Status |
-|---|---|---|
-| HL-001 | Limited internal storage | External SSD added |
-| HL-002 | Limited CPU and RAM | Ongoing limitation |
-| HL-003 | Laptop sleep behavior | Configuration completed |
-| HL-004 | Persistent SSD mounting | Verification pending |
-| HL-005 | Docker volume mappings | Verification pending |
-| HL-006 | CasaOS accessibility | Verification pending |
-| HL-007 | Tailscale connectivity | Verification pending |
-| HL-008 | Immich storage integration | Testing pending |
-| HL-009 | Jellyfin media libraries | Testing pending |
-| HL-010 | Navidrome music directory | Testing pending |
-| HL-011 | Homepage configuration | Verification pending |
-| HL-012 | Container recovery | Testing pending |
+|Challenge|Investigation and resolution|Lesson learned|
+|-|-|-|
+|Installer wireless authentication failure|Restored wireless connectivity manually after conflicting network processes interrupted remote installation.|Validate connectivity before relying on remote administration.|
+|Missing installer utilities|Adapted troubleshooting to the limited installation shell.|Recovery environments differ from full Linux installations.|
+|Package mirror failure|Restored routing and DNS resolution; retried package installation.|Separate DNS failures from package repository failures.|
+|Missing administrative account|Created the account and verified administrative permissions before boot.|Validate user creation before leaving an installer.|
+|UEFI boot failure|Mounted the installed system and EFI variables, inspected boot entries and corrected boot priority.|Verify firmware state as well as installed boot files.|
+|Tailscale DNS conflict|Retained host DNS management and verified connectivity.|Avoid competing network configuration managers.|
+|Beszel agent connectivity|Tested reachability and confirmed both agents reporting; exact initial root cause not established.|Test from the monitoring environment itself.|
+|Kuma SSH monitor false outage|Changed container networking and verified recovery.|Container-to-host connectivity differs from external client connectivity.|
+|Cockpit certificate rejection|Applied a monitor-specific TLS verification exception.|Distinguish certificate trust failures from application downtime.|
 
-Future failures will be documented with their exact error messages, attempted solutions, root causes, and final resolutions when available.
+## 9\. Failure Tracking
 
-## 10. Linux Administration and Commands
+|ID|Technical Challenge|Status|
+|-|-|-|
+|HL-001|Limited internal storage|External SSD added|
+|HL-002|Limited CPU and RAM|Ongoing limitation|
+|HL-003|Laptop sleep behavior|Configuration completed|
+|HL-004|Persistent SSD mounting|Verification pending|
+|HL-005|Docker volume mappings|Verification pending|
+|HL-006|CasaOS accessibility|Verified|
+|HL-007|Tailscale connectivity|Verified|
+|HL-008|Immich storage integration|Testing pending|
+|HL-009|Jellyfin media libraries|Testing pending|
+|HL-010|Navidrome music directory|Testing pending|
+|HL-011|Homepage configuration|Verification pending|
+|HL-012|Container recovery|Testing pending|
+|HL-013|Installer wireless failure|Resolved|
+|HL-014|Missing installer utilities|Worked around|
+|HL-015|DNS and package mirror failure|Resolved|
+|HL-016|Missing administrative account|Resolved|
+|HL-017|UEFI boot failure|Recovered; repeat reboot pending|
+|HL-018|Tailscale DNS conflict|Resolved|
+|HL-019|Beszel agent connectivity|Recovered; exact cause unconfirmed|
+|HL-020|Kuma container-to-host connectivity|Resolved|
+|HL-021|Cockpit certificate rejection|Resolved for monitoring|
 
-The following commands serve as a reference for administering and troubleshooting the homelab. They are not an exact transcript of every command executed during development.
+Future failures will be documented with sanitized error messages, attempted solutions, root causes, and final resolutions when available.
 
-### System Information
+## 10\. Linux Administration and Commands
+
+The following generic diagnostic commands illustrate the administration techniques used during development. Private connection commands, actual network settings, account details and raw diagnostic output are intentionally omitted.
 
 ```bash
-hostnamectl
-uname -a
 lscpu
 free -h
 uptime
-```
-
-### Network Information
-
-```bash
-hostname -I
-ip addr
-ip route
-```
-
-### Storage Management
-
-```bash
-lsblk
-lsblk -f
 df -h
-findmnt
-cat /etc/fstab
-```
-
-### Docker Management
-
-Display running containers:
-
-```bash
+lsblk
 docker ps
-```
-
-Display all containers:
-
-```bash
-docker ps -a
-```
-
-Monitor container resource usage:
-
-```bash
 docker stats
-```
-
-Inspect Docker storage consumption:
-
-```bash
 docker system df
-```
-
-View application logs:
-
-```bash
-docker logs --tail 100 <container-name>
-```
-
-Inspect container configurations:
-
-```bash
-docker inspect <container-name>
-```
-
-Inspect container storage mappings:
-
-```bash
-docker inspect <container-name> --format '{{json .Mounts}}'
-```
-
-### Firewall Management
-
-```bash
-sudo ufw status verbose
-```
-
-### CasaOS Service Management
-
-```bash
-systemctl status casaos
-```
-
-### Tailscale Diagnostics
-
-If Tailscale is installed directly on the host:
-
-```bash
-tailscale status
-tailscale ip -4
-```
-
-### System Logs
-
-```bash
+systemctl --failed
 journalctl -p err -b
 ```
 
-These commands provide visibility into the operating system, network, storage devices, application containers, and system errors.
+I also used service logs, container inspection, storage diagnostics, package management, EFI boot inspection and scheduled jobs to investigate and resolve infrastructure problems. Actual outputs are kept private because they may contain sensitive identifiers.
 
-## 11. Security
+## 11\. Security
 
 Security is an important consideration when hosting personal applications and storing private information.
 
@@ -604,126 +628,120 @@ The recorded infrastructure includes SSH, UFW, and Tailscale.
 
 Additional security objectives include:
 
-- Restricting unnecessary network exposure.
-- Maintaining operating system updates.
-- Reviewing firewall rules.
-- Protecting application credentials.
-- Reviewing SSH authentication settings.
-- Limiting administrative access.
-- Maintaining secure backups.
-- Avoiding unnecessary public port forwarding.
+* Restricting unnecessary network exposure.
+* Maintaining operating system updates.
+* Reviewing firewall rules.
+* Protecting application credentials.
+* Reviewing SSH authentication settings.
+* Limiting administrative access.
+* Maintaining secure backups.
+* Avoiding unnecessary public port forwarding.
 
 Sensitive information will not be included in this public repository.
 
 This includes passwords, API keys, authentication tokens, private keys, personal files, and unredacted network information.
 
-## 12. Testing and Validation
+The management interfaces are intentionally private. Host networking was selected for Kuma to enable local service checks, with reduced network isolation as a trade-off. The Cockpit certificate exception is limited to its monitor. A full security audit remains pending.
 
-| Test | Result |
-|---|---|
-| Debian installation | Completed historically |
-| CasaOS installation | Completed historically |
-| SSH configuration | Completed historically |
-| Firewall configuration | Completed historically |
-| Local network addressing | Configured historically |
-| Lid-close sleep configuration | Completed historically |
-| External SSD connection | Completed historically |
-| Syncthing synchronization | Main folders reported operational |
-| Persistent storage after reboot | Pending |
-| Docker volume validation | Pending |
-| Remote network connectivity | Pending verification |
-| Immich mobile uploads | Pending |
-| Jellyfin playback | Pending |
-| Navidrome playback | Pending |
-| Homepage service links | Pending |
-| Automatic service recovery | Pending |
-| Backup restoration | Pending |
+## 12\. Testing and Validation
 
-## 13. Skills Developed
+|Test|Result|
+|-|-|
+|Debian installation|Completed historically|
+|CasaOS installation|Completed historically|
+|SSH configuration|Completed historically|
+|Firewall configuration|Completed historically|
+|Local network addressing|Configured historically|
+|Lid-close sleep configuration|Completed historically|
+|External SSD connection|Completed historically|
+|Syncthing synchronization|Main folders reported operational|
+|Persistent storage after reboot|Pending|
+|Docker volume validation|Pending|
+|Remote network connectivity|Verified on both nodes|
+|Immich mobile uploads|Pending|
+|Jellyfin playback|Pending|
+|Navidrome playback|Pending|
+|Homepage service links|Pending|
+|Automatic service recovery|Pending|
+|Backup restoration|Pending|
+|Acer Debian boot|Successful after recovery; repeat reboot pending|
+|Storage SMART assessment|Passed on inspected drives|
+|Beszel agents|Both nodes reporting|
+|Uptime Kuma service checks|12 operational at latest observation|
+|External heartbeats|4 online|
+|Discord test messages|Beszel and Kuma confirmed|
+|Actual outage and recovery alerts|Pending|
+|Email delivery|Pending|
+|Private status page|Created and operational|
+
+## 13\. Skills Developed
 
 Through this project, I have gained practical experience working with:
 
-- Linux operating systems.
-- Command-line administration.
-- Server configuration.
-- Computer hardware repurposing.
-- Docker containerization.
-- Self-hosted applications.
-- Network configuration.
-- Remote administration.
-- Firewall management.
-- Storage management.
-- Technical troubleshooting.
-- System monitoring.
-- Infrastructure planning.
-- Technical documentation.
+* Linux operating systems.
+* Command-line administration.
+* Server configuration.
+* Computer hardware repurposing.
+* Docker containerization.
+* Self-hosted applications.
+* Network configuration.
+* Remote administration.
+* Firewall management.
+* Storage management.
+* Technical troubleshooting.
+* System monitoring.
+* Infrastructure planning.
+* Technical documentation.
 
-## 14. Future Improvements
+## 14\. Future Improvements
 
 ### Infrastructure
 
-- [ ] Upgrade to more capable server hardware.
-- [ ] Increase available system memory.
-- [ ] Establish reliable persistent storage.
-- [ ] Document application configurations.
-- [ ] Optimize system resource consumption.
-- [ ] Verify automatic application recovery.
+* \[x] Add a more capable second server.
+* \[ ] Increase available system memory.
+* \[ ] Establish reliable persistent storage.
+* \[ ] Document application configurations.
+* \[ ] Optimize system resource consumption.
+* \[ ] Verify automatic application recovery.
 
 ### Networking and Security
 
-- [ ] Complete Tailscale connectivity testing.
-- [ ] Review firewall rules.
-- [ ] Review SSH authentication.
-- [ ] Establish network monitoring.
-- [ ] Evaluate network segmentation.
+* \[x] Verify private connectivity to both servers.
+* \[ ] Review firewall rules.
+* \[ ] Review SSH authentication.
+* \[x] Establish hardware, application and external heartbeat monitoring.
+* \[ ] Verify actual outage and recovery notifications.
+* \[ ] Evaluate network segmentation.
 
 ### Applications
 
-- [ ] Complete Immich storage configuration.
-- [ ] Validate mobile photo uploads.
-- [ ] Complete Jellyfin library configuration.
-- [ ] Complete Navidrome library configuration.
-- [ ] Finalize the Homepage dashboard.
-- [ ] Evaluate additional self-hosted applications.
+* \[ ] Complete Immich storage configuration.
+* \[ ] Validate mobile photo uploads.
+* \[ ] Complete Jellyfin library configuration.
+* \[ ] Complete Navidrome library configuration.
+* \[ ] Build the centralized Homepage application launcher.
+* \[ ] Evaluate additional self-hosted applications.
 
 ### Backup and Recovery
 
-- [ ] Establish automated backups.
-- [ ] Back up application configurations.
-- [ ] Back up important personal files.
-- [ ] Test data restoration.
-- [ ] Document disaster recovery procedures.
+* \[ ] Establish automated backups.
+* \[ ] Back up application configurations.
+* \[ ] Back up important personal files.
+* \[ ] Test data restoration.
+* \[ ] Document disaster recovery procedures.
+* \[ ] Implement battery-aware shutdown and test power recovery.
 
 ### Performance
 
-- [ ] Measure idle memory consumption.
-- [ ] Measure processor utilization.
-- [ ] Measure storage performance.
-- [ ] Evaluate multimedia streaming performance.
-- [ ] Evaluate power consumption.
-- [ ] Identify resource-intensive containers.
+* \[x] Record initial resource usage and storage health.
+* \[ ] Benchmark sustained resource consumption.
+* \[ ] Measure processor utilization.
+* \[ ] Measure storage performance.
+* \[ ] Evaluate multimedia streaming performance.
+* \[ ] Evaluate power consumption.
+* \[ ] Identify resource-intensive containers.
 
-## 15. Project Gallery
-
-Photographs and screenshots will be added directly to this README as the project develops.
-
-Planned documentation includes:
-
-- Original HP Stream laptop.
-- Physical server setup.
-- Samsung T7 external SSD.
-- Debian terminal.
-- CasaOS dashboard.
-- Docker containers.
-- Syncthing interface.
-- Immich interface.
-- Jellyfin interface.
-- Navidrome interface.
-- Glances monitoring dashboard.
-- Homepage dashboard.
-- Troubleshooting screenshots.
-
-## 16. Lessons Learned
+## 15.Lessons Learned
 
 This project has demonstrated that building a homelab involves much more than installing applications.
 
@@ -735,15 +753,13 @@ I have also learned the importance of documenting configurations, validating app
 
 The technical challenges encountered throughout this project are valuable because they provide opportunities to understand how different components interact and how infrastructure problems can be identified and resolved.
 
-## 17. Current Project Status
+## 16\. Current Project Status
 
-The homelab remains under active development.
+The homelab remains under active development. As of December 14, 2026, both Debian servers are operational, with twelve service monitors, four external heartbeats, and three complementary monitoring platforms. The HP continues to host storage and existing applications, while the Acer provides management and monitoring services.
 
-The base operating system, application management environment, external storage, remote administration configurations, and file synchronization functionality have been established historically.
+The next development priorities are the Homepage application launcher, independent automated backups, battery and power management, security review, actual notification testing and controlled reboot verification. Synchronization is not a substitute for independent backups. HTTP availability does not prove every application function is working, and the external Kuma heartbeat verifies web responsiveness rather than every internal monitor.
 
-Additional work is required to verify application configurations, improve storage reliability, establish backup procedures, evaluate performance, and validate recovery following system interruptions.
-
-## 18. Conclusion
+## 17\. Conclusion
 
 My homelab represents an ongoing effort to develop practical technical experience through hands-on experimentation.
 
@@ -753,8 +769,7 @@ The project is not intended to represent a finished enterprise-grade server. Ins
 
 Every successful configuration, unsuccessful attempt, and technical discovery contributes to my understanding of computer systems and infrastructure development.
 
----
+\---
 
-**Developed and maintained by Fritznel Serdon**
+**Personal Homelab Infrastructure Project**
 
-*This repository will continue to evolve as new services, configurations, technical challenges, and improvements are introduced.*
