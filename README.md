@@ -94,28 +94,7 @@ The Samsung T7 external SSD was introduced to expand the available storage capac
 
 The following diagram represents the current logical architecture without private network or access details.
 
-```mermaid
-flowchart TD
-    Clients\[Authorized client devices] --> VPN\[Private network]
-    VPN --> HP\[HP storage node]
-    VPN --> Acer\[Acer management node]
-    HP --> Apps\[CasaOS / Immich / Syncthing / Glances]
-    HP --> SSD\[External SSD]
-    Acer --> Admin\[Dockge / Cockpit]
-    Acer --> Beszel\[Beszel Hub]
-    Acer --> Kuma\[Uptime Kuma]
-    HP --> Beszel
-    Acer --> Beszel
-    Kuma --> Apps
-    Kuma --> Admin
-    Kuma --> Status\[Private status page]
-    HP --> HC\[Healthchecks.io]
-    Acer --> HC
-    Beszel --> Alerts\[Discord notifications]
-    Kuma --> Alerts
-    HC --> Alerts
-    HC --> Email\[Email integration]
-```
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/8e70c357-6582-4307-9da8-3cda297b45a6" />
 
 The diagram describes logical relationships, not firewall rules or connection settings. Jellyfin, Navidrome and Homepage are historical or planned services rather than verified active workloads.
 
